@@ -1,0 +1,90 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ page_title }} - School Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ page_title }}</h2>
+    <p>Welcome, {{ student.user.first_name }} {{ student.user.last_name }}!</p>
+
+    {% if student.current_classroom %}
+    <p><strong>Classroom:</strong> {{ student.current_classroom.name }} ({{ student.current_classroom.academic_year }})</p>
+    {% if student.current_classroom.teacher %}
+    <p><strong>Main Teacher:</strong> {{ student.current_classroom.teacher.user.get_full_name }}</p>
+    {% endif %}
+    {% else %}
+    <p>You are not currently assigned to a classroom.</p>
+    {% endif %}
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h4>My Grades</h4>
+            {% if grades %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Score</th>
+                                <th>Term/Assessment</th>
+                                <th>Recorded By</th>
+                                <th>Date Recorded</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in grades %}
+                            <tr>
+                                <td>{{ grade.subject.name }}</td>
+                                <td>{{ grade.score|floatformat:2 }}</td>
+                                <td>{{ grade.term }}</td>
+                                <td>{{ grade.teacher.user.get_full_name|default:"N/A" }}</td>
+                                <td>{{ grade.date_recorded|date:"Y-m-d" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No grades recorded for you yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h4>My Attendance</h4>
+            {% if attendance_records %}
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm table-hover">
+                        <thead class="thead-light sticky-top">
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in attendance_records %}
+                            <tr>
+                                <td>{{ attendance.date|date:"Y-m-d" }}</td>
+                                <td>{{ attendance.subject.name|default:"General" }}</td>
+                                <td>
+                                    <span class="badge badge-{% if attendance.status == 'present' %}success{% elif attendance.status == 'absent' %}danger{% elif attendance.status == 'late' %}warning{% else %}secondary{% endif %}">
+                                        {{ attendance.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ attendance.remark|default:"" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No attendance records found for you yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

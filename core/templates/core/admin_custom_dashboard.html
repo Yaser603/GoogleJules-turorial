@@ -1,0 +1,158 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ page_title }} - School Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ page_title }}</h2>
+    <p>Welcome, {{ request.user.username }}! This is your custom dashboard for an overview of the school system.</p>
+
+    <!-- Stats Cards -->
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Students</h5>
+                    <p class="card-text display-4">{{ total_students }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Total Teachers</h5>
+                    <p class="card-text display-4">{{ total_teachers }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Total Classrooms</h5>
+                    <p class="card-text display-4">{{ total_classrooms }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Total Subjects</h5>
+                    <p class="card-text display-4">{{ total_subjects }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row">
+        <!-- Students by Classroom -->
+        <div class="col-md-6 mb-4">
+            <h4>Students per Classroom</h4>
+            {% if students_by_classroom %}
+            <ul class="list-group">
+                {% for classroom in students_by_classroom %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ classroom.name }} ({{ classroom.academic_year }})
+                    <span class="badge badge-primary badge-pill">{{ classroom.num_students }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No classroom data available.</p>
+            {% endif %}
+        </div>
+
+        <!-- User Role Distribution & Other Stats -->
+        <div class="col-md-6 mb-4">
+            <h4>User Role Distribution</h4>
+            {% if user_roles %}
+            <ul class="list-group">
+                {% for role_stat in user_roles %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ role_stat.get_role_display|default:role_stat.role|capfirst }}s
+                    <span class="badge badge-info badge-pill">{{ role_stat.count }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No user role data available.</p>
+            {% endif %}
+
+            <h4 class="mt-4">Overall Average Grade</h4>
+            <p class="lead">
+                {% if average_grade_overall != "N/A" %}
+                    {{ average_grade_overall|floatformat:2 }}
+                {% else %}
+                    {{ average_grade_overall }}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <hr>
+
+    <h4>Quick Admin Links</h4>
+    <div class="list-group">
+        {% for name, link in admin_links.items %}
+            <a href="{{ link }}" class="list-group-item list-group-item-action">Manage {{ name }}</a>
+        {% endfor %}
+        <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action list-group-item-info">Full Django Admin Panel</a>
+    </div>
+
+    {% comment %}
+    <!-- Placeholder for Charts (e.g., using Chart.js) -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h4>Student Distribution (Chart)</h4>
+            <canvas id="studentsByClassroomChart"></canvas>
+        </div>
+        <div class="col-md-6">
+            <h4>Role Distribution (Chart)</h4>
+            <canvas id="userRolesChart"></canvas>
+        </div>
+    </div>
+    {% endcomment %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{% comment %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Example: Students by Classroom Chart
+    const sbcCtx = document.getElementById('studentsByClassroomChart');
+    if (sbcCtx) {
+        const studentsByClassroomData = {
+            labels: [{% for classroom in students_by_classroom %}"{{ classroom.name }}",{% endfor %}],
+            datasets: [{
+                label: '# of Students',
+                data: [{% for classroom in students_by_classroom %}{{ classroom.num_students }},{% endfor %}],
+                backgroundColor: [ /* Add array of colors */ 'rgba(54, 162, 235, 0.5)' ],
+                borderColor: [ /* Add array of colors */ 'rgba(54, 162, 235, 1)' ],
+                borderWidth: 1
+            }]
+        };
+        new Chart(sbcCtx, { type: 'bar', data: studentsByClassroomData, options: { scales: { y: { beginAtZero: true } } }});
+    }
+
+    // Example: User Roles Chart
+    const urCtx = document.getElementById('userRolesChart');
+    if (urCtx) {
+        const userRolesData = {
+            labels: [{% for role_stat in user_roles %}"{{ role_stat.get_role_display|default:role_stat.role|capfirst }}s",{% endfor %}],
+            datasets: [{
+                label: 'User Count',
+                data: [{% for role_stat in user_roles %}{{ role_stat.count }},{% endfor %}],
+                backgroundColor: [ /* Add array of colors */ 'rgba(255, 99, 132, 0.5)', 'rgba(75, 192, 192, 0.5)' ],
+                hoverOffset: 4
+            }]
+        };
+        new Chart(urCtx, { type: 'pie', data: userRolesData });
+    }
+});
+</script>
+{% endcomment %}
+{% endblock %}

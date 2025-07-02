@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+
+{% block title %}Home - School Management{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+    <h1 class="display-4">Welcome to the School Management System!</h1>
+    <p class="lead">This system helps manage students, teachers, classes, grades, and attendance efficiently.</p>
+    <hr class="my-4">
+
+    {% if user.is_authenticated %}
+        <p>You are logged in as <strong>{{ user.username }}</strong> (Role: {{ user.get_role_display }}).</p>
+
+        {% if user.role == 'admin' %}
+            <p>As an admin, you can manage all aspects of the system through the <a href="{% url 'admin:index' %}">Admin Panel</a>.</p>
+            <a class="btn btn-primary btn-lg" href="{% url 'admin:index' %}" role="button">Go to Admin Panel</a>
+        {% elif user.role == 'teacher' %}
+            <p>Here's a quick overview for you, {{ user.first_name }}:</p>
+            <ul>
+                <li>View and manage your assigned classes.</li>
+                <li>Record grades and attendance for your students.</li>
+                <li>See subjects you are teaching.</li>
+            </ul>
+            <!-- Add links to teacher-specific views when they are created -->
+            <!-- <a class="btn btn-info btn-lg" href="#" role="button">My Dashboard</a> -->
+        {% elif user.role == 'student' %}
+             <p>Welcome, {{ user.first_name }}! Here you can:</p>
+            <ul>
+                <li>View your grades.</li>
+                <li>Check your attendance records.</li>
+                <li>See your class schedule (once implemented).</li>
+            </ul>
+            <!-- Add links to student-specific views when they are created -->
+            <!-- <a class="btn btn-info btn-lg" href="#" role="button">My Dashboard</a> -->
+        {% elif user.role == 'parent' %}
+            <p>Welcome! As a parent, you can (once features are fully implemented):</p>
+            <ul>
+                <li>View your child's grades.</li>
+                <li>Check your child's attendance.</li>
+                <li>Communicate with teachers.</li>
+            </ul>
+        {% endif %}
+         <a class="btn btn-secondary btn-lg mt-3" href="{% url 'logout' %}" role="button">Logout</a>
+    {% else %}
+        <p>Please log in to access the system features.</p>
+        <a class="btn btn-success btn-lg" href="{% url 'login' %}" role="button">Login</a>
+        <!-- Optionally, add a registration button if you implement public registration -->
+        <!-- <a class="btn btn-info btn-lg" href="#" role="button">Register</a> -->
+    {% endif %}
+</div>
+
+{% endblock %}

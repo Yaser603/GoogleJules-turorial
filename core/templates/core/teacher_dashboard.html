@@ -1,0 +1,55 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ page_title }} - School Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ page_title }}</h2>
+    <p>Welcome, {{ teacher.user.first_name }} {{ teacher.user.last_name }}!</p>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>My Classrooms</h4>
+            {% if classrooms_taught %}
+                <ul class="list-group">
+                    {% for classroom in classrooms_taught %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ classroom.name }} ({{ classroom.academic_year }})
+                            <a href="{% url 'core:classroom_detail_teacher' classroom.id %}" class="btn btn-sm btn-info">View Students</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You are not currently assigned as the main teacher for any classrooms.</p>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <h4>My Subjects</h4>
+            {% if subjects_taught %}
+                <ul class="list-group">
+                    {% for subject in subjects_taught %}
+                        <li class="list-group-item">
+                            {{ subject.name }}
+                            <!-- Add links to subject-specific actions later, e.g., view all grades for this subject -->
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You are not currently assigned to teach any subjects.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr>
+
+    <h4>Quick Actions</h4>
+    <p>Select a classroom and then choose an action like "View Students" to manage grades and attendance from the classroom detail page.</p>
+    <p>Alternatively, you can use the links below for actions that might apply more broadly (e.g. viewing all grades you've recorded, or general attendance - to be implemented).</p>
+    <ul>
+        <li><em>Go to a classroom's "View Students" page to add grades for individual students.</em></li>
+        <li><em>Go to a classroom's "View Students" page and then click "Record Batch Attendance" (link to be added there).</em> Or <a href="{% if classrooms_taught.first %}{% url 'core:record_batch_attendance' classroom_id=classrooms_taught.first.id %}{% else %}#{% endif %}" class="{% if not classrooms_taught.first %}disabled{% endif %}">Record Attendance for {{ classrooms_taught.first.name | default:"first classroom" }}</a> (Example link for first class)</li>
+        <li><a href="#" class="disabled">View My Schedule</a> (To be implemented)</li>
+    </ul>
+
+</div>
+{% endblock %}
