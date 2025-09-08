@@ -1,0 +1,55 @@
+/*
+ * This file can be used for any custom CSS overrides or additions
+ * for the admin, teacher, student, and parent panels.
+ */
+
+body {
+    /* Example: Add a custom font if needed */
+    /* font-family: 'YourCustomFont', sans-serif; */
+}
+
+.main-content {
+    /* The main content area to the right of the sidebar */
+    margin-right: 250px; /* This should match the sidebar width */
+    padding: 20px;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: 0; /* Position sidebar on the right for RTL */
+    bottom: 0;
+    width: 250px;
+    z-index: 100;
+    padding: 70px 0 0; /* Adjust padding to account for fixed navbar height */
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+    background-color: #343a40;
+    color: #fff;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, .75);
+    padding: .75rem 1rem;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    color: #fff;
+    background-color: #495057;
+}
+
+.navbar-brand {
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+    background-color: rgba(0, 0, 0, .25);
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .25);
+    color: #fff;
+    text-align: center;
+}
+
+/* Adjust main content margin for smaller screens when sidebar is collapsed */
+@media (max-width: 767.98px) {
+    .main-content {
+        margin-right: 0;
+    }
+}
